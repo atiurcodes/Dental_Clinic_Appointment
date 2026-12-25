@@ -9,8 +9,8 @@ A full-stack dental clinic scheduling application replacing a paper diary for a 
 
 ## Live Demo & API
 
-- **Frontend (Web):** _(Add deployed Vercel URL after deployment)_
-- **Backend (API):** _(Add deployed Render/Railway URL after deployment)_
+- **Frontend (Web):** https://web-8885.vercel.app
+- **Backend (API):** https://dental-clinic-appointment.onrender.com
 
 ---
 
