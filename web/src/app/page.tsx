@@ -1,13 +1,17 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { DaySchedule } from '@/components/day-schedule';
+import { PatientsPanel } from '@/components/patients-panel';
 import { useAuth } from '@/lib/auth-context';
+
+type TabKey = 'schedule' | 'patients';
 
 export default function HomePage() {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
+  const [tab, setTab] = useState<TabKey>('schedule');
 
   useEffect(() => {
     if (!loading && !user) {
@@ -40,6 +44,33 @@ export default function HomePage() {
           </div>
         </div>
 
+        {user.role === 'RECEPTIONIST' && (
+          <nav className="flex items-center gap-1 rounded-lg bg-[var(--bg-canvas)] p-1 border border-[var(--border)]">
+            <button
+              type="button"
+              onClick={() => setTab('schedule')}
+              className={`min-h-[34px] rounded-md px-3 text-xs font-medium cursor-pointer transition ${
+                tab === 'schedule'
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'text-[var(--ink)] hover:bg-[var(--bg-mint)]'
+              }`}
+            >
+              Day View
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('patients')}
+              className={`min-h-[34px] rounded-md px-3 text-xs font-medium cursor-pointer transition ${
+                tab === 'patients'
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'text-[var(--ink)] hover:bg-[var(--bg-mint)]'
+              }`}
+            >
+              Patients
+            </button>
+          </nav>
+        )}
+
         <div className="flex items-center gap-3">
           <div className="hidden sm:block text-right">
             <div className="text-xs font-medium text-[var(--ink)]">
@@ -61,7 +92,11 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
-        <DaySchedule user={user} />
+        {tab === 'patients' && user.role === 'RECEPTIONIST' ? (
+          <PatientsPanel />
+        ) : (
+          <DaySchedule user={user} />
+        )}
       </main>
     </div>
   );
