@@ -4,9 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { DaySchedule } from '@/components/day-schedule';
 import { PatientsPanel } from '@/components/patients-panel';
+import { WorkingHoursPanel } from '@/components/working-hours-panel';
 import { useAuth } from '@/lib/auth-context';
 
-type TabKey = 'schedule' | 'patients';
+type TabKey = 'schedule' | 'patients' | 'hours';
 
 export default function HomePage() {
   const { user, loading, logout } = useAuth();
@@ -29,7 +30,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)]">
-      <header className="border-b border-[var(--border)] bg-[var(--bg-surface)] px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="border-b border-[var(--border)] bg-[var(--bg-surface)] px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="h-9 w-9 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center font-semibold">
             N
@@ -38,29 +39,29 @@ export default function HomePage() {
             <div className="font-semibold text-sm sm:text-base text-[var(--ink)]">
               Noor Dental Studio
             </div>
-            <div className="text-[11px] text-[var(--muted)]">
+            <div className="text-[11px] text-[var(--muted)] hidden sm:block">
               Clinic Timezone: Asia/Dhaka (UTC+6)
             </div>
           </div>
         </div>
 
-        {user.role === 'RECEPTIONIST' && (
-          <nav className="flex items-center gap-1 rounded-lg bg-[var(--bg-canvas)] p-1 border border-[var(--border)]">
-            <button
-              type="button"
-              onClick={() => setTab('schedule')}
-              className={`min-h-[34px] rounded-md px-3 text-xs font-medium cursor-pointer transition ${
-                tab === 'schedule'
-                  ? 'bg-[var(--accent)] text-white'
-                  : 'text-[var(--ink)] hover:bg-[var(--bg-mint)]'
-              }`}
-            >
-              Day View
-            </button>
+        <nav className="flex items-center gap-1 rounded-lg bg-[var(--bg-canvas)] p-1 border border-[var(--border)]">
+          <button
+            type="button"
+            onClick={() => setTab('schedule')}
+            className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs font-medium cursor-pointer transition ${
+              tab === 'schedule'
+                ? 'bg-[var(--accent)] text-white'
+                : 'text-[var(--ink)] hover:bg-[var(--bg-mint)]'
+            }`}
+          >
+            Day View
+          </button>
+          {user.role === 'RECEPTIONIST' && (
             <button
               type="button"
               onClick={() => setTab('patients')}
-              className={`min-h-[34px] rounded-md px-3 text-xs font-medium cursor-pointer transition ${
+              className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs font-medium cursor-pointer transition ${
                 tab === 'patients'
                   ? 'bg-[var(--accent)] text-white'
                   : 'text-[var(--ink)] hover:bg-[var(--bg-mint)]'
@@ -68,11 +69,22 @@ export default function HomePage() {
             >
               Patients
             </button>
-          </nav>
-        )}
+          )}
+          <button
+            type="button"
+            onClick={() => setTab('hours')}
+            className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs font-medium cursor-pointer transition ${
+              tab === 'hours'
+                ? 'bg-[var(--accent)] text-white'
+                : 'text-[var(--ink)] hover:bg-[var(--bg-mint)]'
+            }`}
+          >
+            Hours
+          </button>
+        </nav>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:block text-right">
+          <div className="hidden md:block text-right">
             <div className="text-xs font-medium text-[var(--ink)]">
               {user.dentistName ?? user.email}
             </div>
@@ -94,6 +106,8 @@ export default function HomePage() {
       <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
         {tab === 'patients' && user.role === 'RECEPTIONIST' ? (
           <PatientsPanel />
+        ) : tab === 'hours' ? (
+          <WorkingHoursPanel user={user} />
         ) : (
           <DaySchedule user={user} />
         )}
