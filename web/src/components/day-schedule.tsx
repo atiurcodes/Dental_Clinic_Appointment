@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, apiFetch } from '@/lib/api';
+import { BookingModal } from './booking-modal';
 import {
   formatMinutes,
   getDhakaTodayStr,
@@ -38,6 +39,8 @@ export function DaySchedule({ user }: DayScheduleProps) {
   const [cancelReason, setCancelReason] = useState('');
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [rescheduleAppt, setRescheduleAppt] = useState<Appointment | null>(null);
 
   const loadSchedule = useCallback(async () => {
     setLoading(true);
@@ -141,6 +144,19 @@ export function DaySchedule({ user }: DayScheduleProps) {
             Next →
           </button>
         </div>
+
+        {user.role === 'RECEPTIONIST' && (
+          <button
+            type="button"
+            onClick={() => {
+              setRescheduleAppt(null);
+              setBookingOpen(true);
+            }}
+            className="min-h-[40px] rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white px-3.5 text-xs font-medium cursor-pointer"
+          >
+            + New Booking
+          </button>
+        )}
 
         {dentists.length > 1 && (
           <div className="flex items-center gap-2">
@@ -444,6 +460,20 @@ export function DaySchedule({ user }: DayScheduleProps) {
                     Mark Checked In
                   </button>
 
+{user.role === 'RECEPTIONIST' && (
+                    <button
+                      type="button"
+                      disabled={actionBusy}
+                      onClick={() => {
+                        setRescheduleAppt(selectedAppt);
+                        setBookingOpen(true);
+                      }}
+                      className="w-full min-h-[40px] rounded-lg border border-[var(--accent)] text-[var(--accent)] hover:bg-[var(--bg-mint)] text-xs font-medium cursor-pointer"
+                    >
+                      Reschedule
+                    </button>
+                  )}
+
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
@@ -517,6 +547,29 @@ export function DaySchedule({ user }: DayScheduleProps) {
           )}
         </aside>
       </div>
+
+      {bookingOpen && (
+        <BookingModal
+        open={bookingOpen}
+        initialDate={date}
+        dentists={dentists}
+        rescheduleAppt={rescheduleAppt}
+        onClose={() => {
+          setBookingOpen(false);
+          setRescheduleAppt(null);
+        }}
+        onSuccess={(saved, targetDate) => {
+          setBookingOpen(false);
+          setRescheduleAppt(null);
+          setSelectedAppt(saved);
+          if (targetDate !== date) {
+            setDate(targetDate);
+          } else {
+            void loadSchedule();
+          }
+        }}
+        />
+      )}
     </div>
   );
 }
