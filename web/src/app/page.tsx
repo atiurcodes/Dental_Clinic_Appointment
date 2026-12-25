@@ -4,10 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { DaySchedule } from '@/components/day-schedule';
 import { PatientsPanel } from '@/components/patients-panel';
+import { WeekSchedule } from '@/components/week-schedule';
 import { WorkingHoursPanel } from '@/components/working-hours-panel';
 import { useAuth } from '@/lib/auth-context';
 
-type TabKey = 'schedule' | 'patients' | 'hours';
+type TabKey = 'schedule' | 'week' | 'patients' | 'hours';
 
 export default function HomePage() {
   const { user, loading, logout } = useAuth();
@@ -45,11 +46,11 @@ export default function HomePage() {
           </div>
         </div>
 
-        <nav className="flex items-center gap-1 rounded-lg bg-[var(--bg-canvas)] p-1 border border-[var(--border)]">
+        <nav className="flex items-center gap-1 rounded-lg bg-[var(--bg-canvas)] p-1 border border-[var(--border)] overflow-x-auto">
           <button
             type="button"
             onClick={() => setTab('schedule')}
-            className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs font-medium cursor-pointer transition ${
+            className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs font-medium cursor-pointer transition whitespace-nowrap ${
               tab === 'schedule'
                 ? 'bg-[var(--accent)] text-white'
                 : 'text-[var(--ink)] hover:bg-[var(--bg-mint)]'
@@ -57,11 +58,22 @@ export default function HomePage() {
           >
             Day View
           </button>
+          <button
+            type="button"
+            onClick={() => setTab('week')}
+            className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs font-medium cursor-pointer transition whitespace-nowrap ${
+              tab === 'week'
+                ? 'bg-[var(--accent)] text-white'
+                : 'text-[var(--ink)] hover:bg-[var(--bg-mint)]'
+            }`}
+          >
+            Week View
+          </button>
           {user.role === 'RECEPTIONIST' && (
             <button
               type="button"
               onClick={() => setTab('patients')}
-              className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs font-medium cursor-pointer transition ${
+              className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs font-medium cursor-pointer transition whitespace-nowrap ${
                 tab === 'patients'
                   ? 'bg-[var(--accent)] text-white'
                   : 'text-[var(--ink)] hover:bg-[var(--bg-mint)]'
@@ -73,7 +85,7 @@ export default function HomePage() {
           <button
             type="button"
             onClick={() => setTab('hours')}
-            className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs font-medium cursor-pointer transition ${
+            className={`min-h-[34px] rounded-md px-2.5 sm:px-3 text-xs font-medium cursor-pointer transition whitespace-nowrap ${
               tab === 'hours'
                 ? 'bg-[var(--accent)] text-white'
                 : 'text-[var(--ink)] hover:bg-[var(--bg-mint)]'
@@ -108,6 +120,8 @@ export default function HomePage() {
           <PatientsPanel />
         ) : tab === 'hours' ? (
           <WorkingHoursPanel user={user} />
+        ) : tab === 'week' ? (
+          <WeekSchedule user={user} onSelectDay={() => setTab('schedule')} />
         ) : (
           <DaySchedule user={user} />
         )}

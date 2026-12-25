@@ -124,5 +124,6 @@ Verified test suites (**5 files, 19 tests passing**):
 ---
 
 ## Unfinished / Optional Items
-- **Optional Bonus:** Drag-and-drop rescheduling and weekly view were intentionally skipped to prioritize core booking reliability, concurrency safety, and automated test coverage.
+- **Optional Bonus Implemented:** Weekly View (`Week View` tab) with 7-day schedule overview and dentist filter.
+- **Optional Items Skipped:** Drag-and-drop rescheduling and Docker were omitted to prioritize core booking reliability and test coverage.
 - **Docker:** Omitted (marked optional in requirements).
