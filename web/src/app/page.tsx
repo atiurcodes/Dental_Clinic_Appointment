@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { DaySchedule } from '@/components/day-schedule';
 import { useAuth } from '@/lib/auth-context';
 
 export default function HomePage() {
@@ -60,10 +61,7 @@ export default function HomePage() {
       </header>
 
       <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--muted)]">
-          Signed in as <strong className="text-[var(--ink)]">{user.email}</strong> ({user.role}).
-          Day View &amp; Patients workspace will be wired here in the next small tasks.
-        </div>
+        <DaySchedule user={user} />
       </main>
     </div>
   );
